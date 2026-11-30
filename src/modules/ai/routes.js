@@ -1,7 +1,4 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
-import { pipeline } from 'node:stream/promises';
 import { db } from '../../db/knex.js';
 import { env } from '../../config/env.js';
 import { dto } from '../../lib/dto.js';
@@ -15,14 +12,13 @@ import { ghScope } from '../../lib/scope.js';
 import { logActivity } from '../../lib/activity.js';
 import { recommend } from '../../services/recommendations.js';
 import { analyzeWithGemini, getGeminiHealth } from '../../services/aiService.js';
-import { sniffMime, saveImage, buildImageName } from '../../services/imageStore.js';
+import { sniffMime, saveImage } from '../../services/imageStore.js';
 
 const tags = ['Tanova AI'];
 const security = [{ bearerAuth: [] }, { apiKeyAuth: [] }];
 const idParam = { type: 'object', properties: { id: { type: 'string' } } };
 const CATEGORIES = ['leaf_health', 'nutrient', 'pest', 'disease', 'other'];
 const SEVERITIES = ['none', 'low', 'medium', 'high'];
-const IMAGE_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 
 const diagnosisDto = (r) => dto(r, { json: ['details', 'recommended_actions'] });
 
@@ -133,19 +129,13 @@ export default async function aiRoutes(app) {
     let image_url = null;
     for await (const part of request.parts()) {
       if (part.type === 'file') {
-        const ext = IMAGE_EXT[part.mimetype];
-        if (!ext) {
-          part.file.resume();
-          throw httpError(415, 'Format gambar harus JPEG, PNG, atau WebP', 'UNSUPPORTED_IMAGE');
-        }
-        const name = buildImageName(account, ext);
-        const dest = path.resolve(env.uploadDir, name);
-        await pipeline(part.file, fs.createWriteStream(dest));
-        if (part.file.truncated) {
-          fs.rmSync(dest, { force: true });
+        const buffer = await part.toBuffer();
+        if (part.file.truncated || buffer.length > env.maxUploadMb * 1024 * 1024) {
           throw httpError(413, `Ukuran gambar maksimal ${env.maxUploadMb} MB`, 'IMAGE_TOO_LARGE');
         }
-        image_url = `/uploads/${name}`;
+        const mime = sniffMime(buffer);
+        if (!mime) throw httpError(415, 'Format gambar harus JPEG, PNG, atau WebP', 'UNSUPPORTED_IMAGE');
+        image_url = await saveImage(buffer, mime, account);
       } else {
         fields[part.fieldname] = part.value;
       }

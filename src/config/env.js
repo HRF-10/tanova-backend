@@ -83,7 +83,7 @@ export const env = {
   },
 
   uploadDir: process.env.UPLOAD_DIR || './uploads',
-  maxUploadMb: int(process.env.MAX_UPLOAD_MB, 5),
+  maxUploadMb: int(process.env.MAX_UPLOAD_MB, 50),
 
   email: {
     apiKey: process.env.EMAIL_API_KEY || '',
