@@ -1,0 +1,3774 @@
+{
+  "info": {
+    "name": "Tanova Backend API",
+    "description": "Postman Collection untuk seluruh endpoint Tanova Backend (auto-generated dari OpenAPI Fastify). Jalankan POST /auth/login terlebih dahulu untuk mengisi access_token otomatis.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health - Cek kesehatan layanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Cek kesehatan layanan",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /auth/forgot-password - Minta tautan reset password melalui email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/forgot-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "description": "Minta tautan reset password melalui email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@tanova.local\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/reset-password - Atur password baru menggunakan token email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/reset-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "reset-password"
+              ]
+            },
+            "description": "Atur password baru menggunakan token email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"sample_token\",\n  \"new_password\": \"Admin12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login - Login menggunakan username dan password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  if (res.access_token) pm.environment.set(\"access_token\", res.access_token);",
+                  "  if (res.refresh_token) pm.environment.set(\"refresh_token\", res.refresh_token);",
+                  "  if (res.api_key) pm.environment.set(\"api_key\", res.api_key);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login menggunakan username dan password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/refresh - Perbarui access token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  if (res.access_token) pm.environment.set(\"access_token\", res.access_token);",
+                  "  if (res.refresh_token) pm.environment.set(\"refresh_token\", res.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Perbarui access token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"sample_refresh_token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout - Logout dari sesi/perangkat saat ini",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Logout dari sesi/perangkat saat ini"
+          }
+        },
+        {
+          "name": "POST /auth/logout-all - Logout dari seluruh sesi/perangkat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout-all"
+              ]
+            },
+            "description": "Logout dari seluruh sesi/perangkat"
+          }
+        },
+        {
+          "name": "POST /auth/change-password - Ganti password akun sendiri",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/change-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-password"
+              ]
+            },
+            "description": "Ganti password akun sendiri",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"Admin12345!\",\n  \"new_password\": \"Admin12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users & Profile",
+      "item": [
+        {
+          "name": "GET /users/me - Profil akun dan greenhouse yang ditetapkan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Profil akun dan greenhouse yang ditetapkan"
+          }
+        },
+        {
+          "name": "PATCH /users/me - Ubah profil akun sendiri",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Ubah profil akun sendiri",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"Admin12345!\",\n  \"name\": \"Tanova Sample\",\n  \"username\": \"admin\",\n  \"email\": \"admin@tanova.local\",\n  \"phone\": \"sample_phone\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /users - Daftar akun (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Daftar akun (admin)"
+          }
+        },
+        {
+          "name": "POST /users - Buat akun user (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"user_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
+            "description": "Buat akun user (admin)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"username\": \"admin\",\n  \"email\": \"admin@tanova.local\",\n  \"password\": \"Admin12345!\",\n  \"phone\": \"sample_phone\",\n  \"role\": \"operator\",\n  \"greenhouse_ids\": [\n    \"sample\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /users/:id - Detail akun (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Detail akun (admin)"
+          }
+        },
+        {
+          "name": "PATCH /users/:id - Ubah identitas, role, atau status akun (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Ubah identitas, role, atau status akun (admin)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"username\": \"admin\",\n  \"email\": \"admin@tanova.local\",\n  \"phone\": \"sample_phone\",\n  \"role\": \"operator\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /users/:id - Hapus akun (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Hapus akun (admin)"
+          }
+        },
+        {
+          "name": "PUT /users/:id/password - Reset password user (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id",
+                "password"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Reset password user (admin)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"Admin12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /users/:id/greenhouses - Atur greenhouse yang dimiliki user (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/:id/greenhouses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ":id",
+                "greenhouses"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{greenhouse_id}}"
+                }
+              ]
+            },
+            "description": "Atur greenhouse yang dimiliki user (admin)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"greenhouse_ids\": [\n    \"sample\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Greenhouses",
+      "item": [
+        {
+          "name": "GET /greenhouses - Daftar greenhouse sesuai hak akses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/greenhouses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "greenhouses"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Daftar greenhouse sesuai hak akses"
+          }
+        },
+        {
+          "name": "POST /greenhouses - Buat greenhouse (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"greenhouse_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/greenhouses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "greenhouses"
+              ]
+            },
+            "description": "Buat greenhouse (admin)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"location\": \"sample_location\",\n  \"plant_type\": \"sample_plant_type\",\n  \"area_m2\": 0,\n  \"description\": \"sample_description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /greenhouses/:id - Detail greenhouse dan daftar device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/greenhouses/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "greenhouses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{greenhouse_id}}"
+                }
+              ]
+            },
+            "description": "Detail greenhouse dan daftar device"
+          }
+        },
+        {
+          "name": "PATCH /greenhouses/:id - Ubah informasi greenhouse (admin atau pemilik)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/greenhouses/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "greenhouses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{greenhouse_id}}"
+                }
+              ]
+            },
+            "description": "Ubah informasi greenhouse (admin atau pemilik)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"location\": \"sample_location\",\n  \"plant_type\": \"sample_plant_type\",\n  \"area_m2\": 0,\n  \"description\": \"sample_description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /greenhouses/:id - Hapus greenhouse (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/greenhouses/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "greenhouses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{greenhouse_id}}"
+                }
+              ]
+            },
+            "description": "Hapus greenhouse (admin)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "GET /dashboard/overview - Dashboard utama: metrik terkini (pH, EC/TDS, suhu air, level tangki), mode, aktuator, kalibrasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/dashboard/overview",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboard",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Dashboard utama: metrik terkini (pH, EC/TDS, suhu air, level tangki), mode, aktuator, kalibrasi"
+          }
+        },
+        {
+          "name": "GET /dashboard/stream - Stream real-time metrik (SSE), event \"metrics\" setiap beberapa detik",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/dashboard/stream",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboard",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "token",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "interval",
+                  "value": "5",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Stream real-time metrik (SSE), event \"metrics\" setiap beberapa detik"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Devices",
+      "item": [
+        {
+          "name": "GET /devices/summary - Ringkasan perangkat: total, terhubung, sensor aktif, aktuator aktif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                "summary"
+              ]
+            },
+            "description": "Ringkasan perangkat: total, terhubung, sensor aktif, aktuator aktif"
+          }
+        },
+        {
+          "name": "GET /devices - Daftar perangkat beserta zona, status koneksi, sensor dan aktuator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices"
+              ],
+              "query": [
+                {
+                  "key": "zone",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Daftar perangkat beserta zona, status koneksi, sensor dan aktuator"
+          }
+        },
+        {
+          "name": "POST /devices - Tambah perangkat (sensor dan aktuator bawaan sesuai service_1.py dibuat otomatis jika tidak diisi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"device_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices"
+              ]
+            },
+            "description": "Tambah perangkat (sensor dan aktuator bawaan sesuai service_1.py dibuat otomatis jika tidak diisi)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"zone\": \"sample_zone\",\n  \"type\": \"ph\",\n  \"tb_device_id\": \"11111111-2222-3333-4444-555555555555\",\n  \"tb_url\": \"https://thingsboard.cloud\",\n  \"tb_username\": \"tenant@thingsboard.org\",\n  \"tb_password\": \"tenant-password\",\n  \"mode\": \"manual\",\n  \"config\": {},\n  \"notes\": \"sample_notes\",\n  \"greenhouse_id\": \"sample_greenhouse_id\",\n  \"greenhouse\": {\n    \"name\": \"Tanova Sample\",\n    \"location\": \"sample_location\",\n    \"plant_type\": \"sample_plant_type\",\n    \"area_m2\": 0,\n    \"description\": \"sample_description\"\n  },\n  \"sensors\": [\n    {\n      \"type\": \"ph\",\n      \"name\": \"Tanova Sample\",\n      \"unit\": \"sample_unit\",\n      \"tb_key\": \"ph\",\n      \"is_active\": true\n    }\n  ],\n  \"actuators\": [\n    {\n      \"name\": \"Tanova Sample\",\n      \"type\": \"ph\",\n      \"control_key\": \"fan\",\n      \"is_active\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /devices/:id - Detail perangkat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Detail perangkat"
+          }
+        },
+        {
+          "name": "PATCH /devices/:id - Ubah perangkat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Ubah perangkat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"zone\": \"sample_zone\",\n  \"type\": \"ph\",\n  \"tb_device_id\": \"11111111-2222-3333-4444-555555555555\",\n  \"tb_url\": \"https://thingsboard.cloud\",\n  \"tb_username\": \"tenant@thingsboard.org\",\n  \"tb_password\": \"tenant-password\",\n  \"config\": {},\n  \"notes\": \"sample_notes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /devices/:id - Hapus perangkat (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Hapus perangkat (admin)"
+          }
+        },
+        {
+          "name": "PUT /devices/:id/mode - Ubah mode sistem (manual / otomatis)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/mode",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "mode"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Ubah mode sistem (manual / otomatis)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"manual\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /devices/connection/test - Tes koneksi ThingsBoard sebelum disimpan (login + cek device ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/connection/test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                "connection",
+                "test"
+              ]
+            },
+            "description": "Tes koneksi ThingsBoard sebelum disimpan (login + cek device ID)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tb_url\": \"https://thingsboard.cloud\",\n  \"tb_username\": \"tenant@thingsboard.org\",\n  \"tb_password\": \"tenant-password\",\n  \"tb_device_id\": \"11111111-2222-3333-4444-555555555555\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /devices/:id/connection/test - Tes koneksi ThingsBoard dengan data yang tersimpan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/connection/test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "connection",
+                "test"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Tes koneksi ThingsBoard dengan data yang tersimpan"
+          }
+        },
+        {
+          "name": "PUT /devices/:id/connection - Simpan koneksi ThingsBoard perangkat (Device ID, URL, akun)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/connection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "connection"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Simpan koneksi ThingsBoard perangkat (Device ID, URL, akun)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tb_device_id\": \"11111111-2222-3333-4444-555555555555\",\n  \"tb_url\": \"https://thingsboard.cloud\",\n  \"tb_username\": \"tenant@thingsboard.org\",\n  \"tb_password\": \"tenant-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /devices/:id/wifi-config - Kirim SSID dan password Wi-Fi ke Arduino melalui ThingsBoard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/wifi-config",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "wifi-config"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Kirim SSID dan password Wi-Fi ke Arduino melalui ThingsBoard",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ssid\": \"Tanova-WiFi\",\n  \"password\": \"Admin12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /devices/:id/wifi-config - Lihat status konfigurasi Wi-Fi tanpa membuka password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/wifi-config",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "wifi-config"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Lihat status konfigurasi Wi-Fi tanpa membuka password"
+          }
+        },
+        {
+          "name": "POST /devices/:id/sensors - Tambah sensor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"sensor_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/sensors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "sensors"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Tambah sensor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ph\",\n  \"name\": \"Tanova Sample\",\n  \"unit\": \"sample_unit\",\n  \"tb_key\": \"ph\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /sensors/:id - Ubah sensor (termasuk aktif/nonaktif)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensors/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensors",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{sensor_id}}"
+                }
+              ]
+            },
+            "description": "Ubah sensor (termasuk aktif/nonaktif)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ph\",\n  \"name\": \"Tanova Sample\",\n  \"unit\": \"sample_unit\",\n  \"tb_key\": \"ph\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /sensors/:id - Hapus sensor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensors/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensors",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{sensor_id}}"
+                }
+              ]
+            },
+            "description": "Hapus sensor"
+          }
+        },
+        {
+          "name": "POST /devices/:id/actuators - Tambah aktuator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"actuator_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/actuators",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "actuators"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Tambah aktuator",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"type\": \"ph\",\n  \"control_key\": \"fan\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /actuators/:id - Ubah aktuator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/actuators/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actuators",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{actuator_id}}"
+                }
+              ]
+            },
+            "description": "Ubah aktuator",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"type\": \"ph\",\n  \"control_key\": \"fan\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /actuators/:id - Hapus aktuator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/actuators/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actuators",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{actuator_id}}"
+                }
+              ]
+            },
+            "description": "Hapus aktuator"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Device Config",
+      "item": [
+        {
+          "name": "GET /devices/:id/config - Pengaturan kendali yang berlaku di perangkat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/config",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "config"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Pengaturan kendali yang berlaku di perangkat"
+          }
+        },
+        {
+          "name": "PUT /devices/:id/config - Ubah pengaturan kendali (target EC, batas pH, kipas/pemanas, dosis, DAP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/devices/:id/config",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices",
+                ":id",
+                "config"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{device_id}}"
+                }
+              ]
+            },
+            "description": "Ubah pengaturan kendali (target EC, batas pH, kipas/pemanas, dosis, DAP)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ec_mode\": \"all\",\n  \"ec\": 1.8,\n  \"ph_down\": 5.5,\n  \"ph_up\": 6.5,\n  \"fan_air_temp_min\": 22,\n  \"fan_air_temp_max\": 30,\n  \"fan_humidity\": 80,\n  \"peristaltic_pump_duration\": 5,\n  \"peristaltic_pump_period\": 60,\n  \"waterflow\": 1.5,\n  \"dap\": [\n    0\n  ],\n  \"start_dap\": \"sample_start_dap\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actuators",
+      "item": [
+        {
+          "name": "GET /actuators - Daftar aktuator beserta state terakhir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/actuators",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actuators"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Daftar aktuator beserta state terakhir"
+          }
+        },
+        {
+          "name": "POST /actuators/:id/control - Nyalakan/matikan aktuator (hanya saat mode manual)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/actuators/:id/control",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actuators",
+                ":id",
+                "control"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{actuator_id}}"
+                }
+              ]
+            },
+            "description": "Nyalakan/matikan aktuator (hanya saat mode manual)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"on\",\n  \"duration\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Calibrations",
+      "item": [
+        {
+          "name": "GET /calibrations - Status kalibrasi tiap sensor + tanggal kalibrasi terakhir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/calibrations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "calibrations"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Status kalibrasi tiap sensor + tanggal kalibrasi terakhir"
+          }
+        },
+        {
+          "name": "GET /sensors/:id/calibrations - Riwayat kalibrasi sebuah sensor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensors/:id/calibrations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensors",
+                ":id",
+                "calibrations"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{sensor_id}}"
+                }
+              ]
+            },
+            "description": "Riwayat kalibrasi sebuah sensor"
+          }
+        },
+        {
+          "name": "POST /sensors/:id/calibrations - Catat kalibrasi sensor; send_to_device mengirim RPC calibrate dan hanya disimpan jika perangkat menerima",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensors/:id/calibrations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensors",
+                ":id",
+                "calibrations"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{sensor_id}}"
+                }
+              ]
+            },
+            "description": "Catat kalibrasi sensor; send_to_device mengirim RPC calibrate dan hanya disimpan jika perangkat menerima",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"calibrated_at\": \"sample_calibrated_at\",\n  \"next_due_at\": \"sample_next_due_at\",\n  \"method\": \"sample_method\",\n  \"reference_values\": {},\n  \"notes\": \"sample_notes\",\n  \"send_to_device\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Telemetry & Logs",
+      "item": [
+        {
+          "name": "GET /telemetry/history - Riwayat data sensor berkala",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/telemetry/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "telemetry",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": false,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "metrics",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Pisahkan dengan koma. Pilihan: ph, ec, tds, water_temp, air_temp, humidity, waterflow, tank_level. Default semua."
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ISO 8601 atau epoch ms. Default 24 jam terakhir."
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ISO 8601 atau epoch ms. Default sekarang."
+                },
+                {
+                  "key": "interval",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Contoh 5m, 1h. Dipakai bersama agg."
+                },
+                {
+                  "key": "agg",
+                  "value": "none",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "1000",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Riwayat data sensor berkala"
+          }
+        },
+        {
+          "name": "GET /telemetry/export - Ekspor riwayat telemetri ke CSV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/telemetry/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "telemetry",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": false,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "metrics",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Pisahkan dengan koma. Pilihan: ph, ec, tds, water_temp, air_temp, humidity, waterflow, tank_level. Default semua."
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ISO 8601 atau epoch ms. Default 24 jam terakhir."
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ISO 8601 atau epoch ms. Default sekarang."
+                },
+                {
+                  "key": "interval",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Contoh 5m, 1h. Dipakai bersama agg."
+                },
+                {
+                  "key": "agg",
+                  "value": "none",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "1000",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ekspor riwayat telemetri ke CSV"
+          }
+        },
+        {
+          "name": "GET /activity-logs - Log aktivitas pengguna dan sistem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/activity-logs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "activity-logs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "action",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Awalan aksi, mis. actuator, auth, sensor"
+                },
+                {
+                  "key": "user_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Log aktivitas pengguna dan sistem"
+          }
+        },
+        {
+          "name": "GET /activity-logs/export - Ekspor log aktivitas ke CSV (maks. 5000 baris)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/activity-logs/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "activity-logs",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "action",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Awalan aksi, mis. actuator, auth, sensor"
+                },
+                {
+                  "key": "user_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ekspor log aktivitas ke CSV (maks. 5000 baris)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alerts & Notifications",
+      "item": [
+        {
+          "name": "GET /alerts/rules - Daftar aturan peringatan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/rules",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "rules"
+              ],
+              "query": [
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Daftar aturan peringatan"
+          }
+        },
+        {
+          "name": "POST /alerts/rules - Tambah peringatan berdasarkan ambang batas sensor (muncul sebagai notifikasi di aplikasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"rule_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/rules",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "rules"
+              ]
+            },
+            "description": "Tambah peringatan berdasarkan ambang batas sensor (muncul sebagai notifikasi di aplikasi)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"device_id\": \"sample_device_id\",\n  \"metric\": \"ph\",\n  \"operator\": \"<\",\n  \"threshold\": 5.5,\n  \"severity\": \"warning\",\n  \"cooldown_minutes\": 15,\n  \"is_active\": true,\n  \"greenhouse_id\": \"sample_greenhouse_id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /alerts/rules/:id - Detail aturan peringatan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/rules/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "rules",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{rule_id}}"
+                }
+              ]
+            },
+            "description": "Detail aturan peringatan"
+          }
+        },
+        {
+          "name": "PATCH /alerts/rules/:id - Edit peringatan (termasuk aktif/nonaktif)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/rules/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "rules",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{rule_id}}"
+                }
+              ]
+            },
+            "description": "Edit peringatan (termasuk aktif/nonaktif)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tanova Sample\",\n  \"device_id\": \"sample_device_id\",\n  \"metric\": \"ph\",\n  \"operator\": \"<\",\n  \"threshold\": 5.5,\n  \"severity\": \"warning\",\n  \"cooldown_minutes\": 15,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /alerts/rules/:id - Hapus peringatan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/rules/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "rules",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{rule_id}}"
+                }
+              ]
+            },
+            "description": "Hapus peringatan"
+          }
+        },
+        {
+          "name": "POST /alerts/evaluate - Jalankan pengecekan ambang batas sekarang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/evaluate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "evaluate"
+              ]
+            },
+            "description": "Jalankan pengecekan ambang batas sekarang"
+          }
+        },
+        {
+          "name": "GET /alerts/notifications - Daftar notifikasi/peringatan yang terpicu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/notifications",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "unread",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "severity",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "source",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Daftar notifikasi/peringatan yang terpicu"
+          }
+        },
+        {
+          "name": "DELETE /alerts/notifications - Hapus semua notifikasi milik greenhouse",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/notifications",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Hapus semua notifikasi milik greenhouse"
+          }
+        },
+        {
+          "name": "GET /alerts/notifications/unread-count - Jumlah notifikasi belum dibaca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/notifications/unread-count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "notifications",
+                "unread-count"
+              ]
+            },
+            "description": "Jumlah notifikasi belum dibaca"
+          }
+        },
+        {
+          "name": "POST /alerts/notifications/read-all - Tandai semua notifikasi sudah dibaca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/notifications/read-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "notifications",
+                "read-all"
+              ]
+            },
+            "description": "Tandai semua notifikasi sudah dibaca"
+          }
+        },
+        {
+          "name": "PATCH /alerts/notifications/:id/read - Tandai notifikasi sudah dibaca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/notifications/:id/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "notifications",
+                ":id",
+                "read"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{notification_id}}"
+                }
+              ]
+            },
+            "description": "Tandai notifikasi sudah dibaca"
+          }
+        },
+        {
+          "name": "DELETE /alerts/notifications/:id - Hapus satu notifikasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/notifications/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "notifications",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{notification_id}}"
+                }
+              ]
+            },
+            "description": "Hapus satu notifikasi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tanova AI",
+      "item": [
+        {
+          "name": "GET /ai/provider-health - Health check Gemini API (validasi API key dan akses model)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/provider-health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "provider-health"
+              ]
+            },
+            "description": "Health check Gemini API (validasi API key dan akses model)"
+          }
+        },
+        {
+          "name": "GET /ai/provider-logs - Riwayat analisis Gemini yang tersimpan di database TANOVA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/provider-logs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "provider-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "offset",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Riwayat analisis Gemini yang tersimpan di database TANOVA"
+          }
+        },
+        {
+          "name": "POST /ai/diagnoses - Simpan hasil diagnosis AI (diproses di aplikasi) beserta foto dari kamera",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "if (pm.response.code === 201) pm.environment.set(\"diagnosis_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/diagnoses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "diagnoses"
+              ]
+            },
+            "description": "Simpan hasil diagnosis AI (diproses di aplikasi) beserta foto dari kamera"
+          }
+        },
+        {
+          "name": "GET /ai/diagnoses - Riwayat diagnosis AI",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/diagnoses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "diagnoses"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "category",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "severity",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "action_status",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Riwayat diagnosis AI"
+          }
+        },
+        {
+          "name": "POST /ai/analyze - Analisis foto tanaman menggunakan Gemini API dan simpan hasilnya",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/analyze",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "analyze"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Analisis foto tanaman menggunakan Gemini API dan simpan hasilnya",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "device_id",
+                  "type": "text",
+                  "value": "{{device_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /ai/diagnoses/:id - Detail diagnosis AI",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/diagnoses/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "diagnoses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{diagnosis_id}}"
+                }
+              ]
+            },
+            "description": "Detail diagnosis AI"
+          }
+        },
+        {
+          "name": "PATCH /ai/diagnoses/:id/action - Tandai tindak lanjut rekomendasi (pending / done / dismissed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/diagnoses/:id/action",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "diagnoses",
+                ":id",
+                "action"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{diagnosis_id}}"
+                }
+              ]
+            },
+            "description": "Tandai tindak lanjut rekomendasi (pending / done / dismissed)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action_status\": \"done\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /ai/recommendations - Rekomendasi tindakan dari AI yang masih pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/recommendations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Rekomendasi tindakan dari AI yang masih pending"
+          }
+        },
+        {
+          "name": "POST /ai/growth - Catat data pertumbuhan tanaman (tinggi, jumlah daun, skor kesehatan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/growth",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "growth"
+              ]
+            },
+            "description": "Catat data pertumbuhan tanaman (tinggi, jumlah daun, skor kesehatan)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"sample_device_id\",\n  \"recorded_at\": \"sample_recorded_at\",\n  \"height_cm\": 12.5,\n  \"leaf_count\": 8,\n  \"health_score\": 0,\n  \"notes\": \"sample_notes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /ai/growth - Grafik tren pertumbuhan tanaman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/growth",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "growth"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "365",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Grafik tren pertumbuhan tanaman"
+          }
+        },
+        {
+          "name": "GET /ai/prediction - Prediksi skor kesehatan tanaman beberapa hari ke depan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status bukan server error (5xx)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ai/prediction",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai",
+                "prediction"
+              ],
+              "query": [
+                {
+                  "key": "device_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "history_days",
+                  "value": "30",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "days",
+                  "value": "7",
+                  "disabled": true,
+                  "description": ""
+                },
+                {
+                  "key": "greenhouse_id",
+                  "value": "",
+                  "disabled": true,
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Prediksi skor kesehatan tanaman beberapa hari ke depan"
+          }
+        }
+      ]
+    }
+  ]
+}
