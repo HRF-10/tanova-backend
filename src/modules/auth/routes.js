@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { db } from '../../db/knex.js';
 import { httpError } from '../../lib/errors.js';
 import { now } from '../../lib/time.js';
@@ -12,6 +12,8 @@ import { userWithGreenhouse } from '../users/service.js';
 
 const tags = ['Auth'];
 const strictLimit = { rateLimit: { max: 10, timeWindow: '1 minute' } };
+const MAX_OTP_ATTEMPTS = 5;
+const otpHash = (userId, otp) => createHash('sha256').update(`${userId}:${otp}`).digest('hex');
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;',
@@ -40,12 +42,12 @@ export default async function authRoutes(app) {
     }
   };
 
-  // FORGOT PASSWORD
+  // FORGOT PASSWORD (OTP 6 digit via email)
   app.post('/auth/forgot-password', {
     config: strictLimit,
     schema: {
       tags,
-      summary: 'Minta tautan reset password melalui email',
+      summary: 'Minta kode OTP reset password melalui email',
       body: {
         type: 'object',
         additionalProperties: false,
@@ -64,15 +66,15 @@ export default async function authRoutes(app) {
       .first();
 
     const response = {
-      message: 'Jika email terdaftar, tautan reset password akan dikirim.',
+      message: 'Jika email terdaftar, kode OTP reset password akan dikirim.',
     };
 
     if (user) {
-      const rawToken = randomBytes(32).toString('hex');
+      const otp = String(randomInt(100000, 1000000));
       const t = now();
 
       await db.transaction(async (trx) => {
-        // Hanya satu token reset aktif per akun.
+        // Hanya satu OTP reset aktif per akun.
         await trx('password_reset_tokens')
           .where({ user_id: user.id })
           .whereNull('used_at')
@@ -81,34 +83,30 @@ export default async function authRoutes(app) {
         await trx('password_reset_tokens').insert({
           id: newId(),
           user_id: user.id,
-          token_hash: createHash('sha256')
-            .update(rawToken)
-            .digest('hex'),
-          expires_at: t + 30 * 60 * 1000,
+          token_hash: otpHash(user.id, otp),
+          expires_at: t + 10 * 60 * 1000,
+          attempts: 0,
           created_at: t,
         });
       });
 
-      const resetUrl = `${env.email.frontendUrl}/reset-password?token=${rawToken}`;
-
       try {
         const delivery = await sendEmail({
           to: user.email,
-          subject: 'Reset password akun Tanova',
-          text: `Halo ${user.name},\n\nGunakan tautan berikut untuk membuat password baru (berlaku 30 menit):\n${resetUrl}\n\nJika Anda tidak meminta reset password, abaikan email ini.`,
-          html: `<p>Halo ${escapeHtml(user.name)},</p><p>Kami menerima permintaan reset password akun Tanova Anda.</p><p><a href="${resetUrl}">Buat password baru</a></p><p>Tautan berlaku selama 30 menit. Jika Anda tidak meminta reset password, abaikan email ini.</p>`,
+          subject: 'Kode OTP Reset Password Tanova',
+          text: `Halo ${user.name},\n\nKode OTP reset password Anda adalah: ${otp}\n\nKode ini berlaku selama 10 menit. Jangan bagikan kode ini kepada siapa pun. Jika Anda tidak meminta reset password, abaikan email ini.`,
+          html: `<p>Halo ${escapeHtml(user.name)},</p><p>Kami menerima permintaan reset password akun Tanova Anda.</p><p>Kode OTP verifikasi Anda:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0;">${otp}</p><p>Kode berlaku selama 10 menit. Jika Anda tidak meminta reset password, abaikan email ini.</p>`,
         });
 
-        // Token hanya dikembalikan untuk pengujian lokal,
-        // tidak pernah di production.
+        // OTP hanya dikembalikan untuk pengujian lokal, tidak pernah di production.
         if (!delivery.sent && !env.isProd) {
-          response.debug_reset_token = rawToken;
+          response.debug_otp = otp;
         }
       } catch (err) {
-        request.log.error({ err }, 'gagal mengirim email reset password');
+        request.log.error({ err }, 'gagal mengirim email OTP reset password');
 
         if (!env.isProd) {
-          response.debug_reset_token = rawToken;
+          response.debug_otp = otp;
         }
       }
     }
@@ -116,45 +114,58 @@ export default async function authRoutes(app) {
     return response;
   });
 
-  // RESET PASSWORD
+  // RESET PASSWORD (verifikasi OTP + set password baru)
   app.post('/auth/reset-password', {
     config: strictLimit,
     schema: {
       tags,
-      summary: 'Atur password baru menggunakan token email',
+      summary: 'Atur password baru menggunakan kode OTP email',
       body: {
         type: 'object',
         additionalProperties: false,
-        required: ['token', 'new_password'],
+        required: ['email', 'otp', 'new_password'],
         properties: {
-          token: { type: 'string', minLength: 32, maxLength: 128 },
+          email: { type: 'string', format: 'email', maxLength: 190 },
+          otp: { type: 'string', pattern: '^[0-9]{6}$' },
           new_password: { type: 'string', minLength: 8, maxLength: 72 },
         },
       },
     },
   }, async (request) => {
-    const tokenHash = createHash('sha256')
-      .update(request.body.token)
-      .digest('hex');
-
+    const email = request.body.email.trim().toLowerCase();
+    const otp = request.body.otp.trim();
     const t = now();
 
     const result = await db.transaction(async (trx) => {
-      const token = await trx('password_reset_tokens')
-        .where({ token_hash: tokenHash })
+      const user = await trx('users')
+        .whereRaw('LOWER(email) = ?', [email])
+        .where({ is_active: true })
         .forUpdate()
         .first();
 
-      if (!token || token.used_at || Number(token.expires_at) <= t) {
+      if (!user) return null;
+
+      const token = await trx('password_reset_tokens')
+        .where({ user_id: user.id })
+        .whereNull('used_at')
+        .orderBy('created_at', 'desc')
+        .forUpdate()
+        .first();
+
+      if (!token || Number(token.expires_at) <= t) {
         return null;
       }
 
-      const user = await trx('users')
-        .where({ id: token.user_id })
-        .forUpdate()
-        .first();
-
-      if (!user || !user.is_active) return null;
+      if (token.token_hash !== otpHash(user.id, otp)) {
+        const nextAttempts = Number(token.attempts || 0) + 1;
+        await trx('password_reset_tokens')
+          .where({ id: token.id })
+          .update({
+            attempts: nextAttempts,
+            ...(nextAttempts >= MAX_OTP_ATTEMPTS ? { used_at: t } : {}),
+          });
+        return null;
+      }
 
       await trx('users').where({ id: user.id }).update({
         password_hash: await bcrypt.hash(request.body.new_password, 12),
@@ -169,11 +180,6 @@ export default async function authRoutes(app) {
         .update({ revoked_at: t });
 
       await trx('password_reset_tokens')
-        .where({ id: token.id })
-        .update({ used_at: t });
-
-      // Batalkan token reset lain milik akun yang sama.
-      await trx('password_reset_tokens')
         .where({ user_id: user.id })
         .whereNull('used_at')
         .update({ used_at: t });
@@ -184,8 +190,8 @@ export default async function authRoutes(app) {
     if (!result) {
       throw httpError(
         400,
-        'Token reset tidak valid, sudah digunakan, atau kedaluwarsa',
-        'INVALID_RESET_TOKEN',
+        'Kode OTP tidak valid, sudah digunakan, atau kedaluwarsa',
+        'INVALID_RESET_OTP',
       );
     }
 
