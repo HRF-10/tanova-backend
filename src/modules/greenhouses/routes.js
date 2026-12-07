@@ -2,7 +2,7 @@ import { db } from '../../db/knex.js';
 import { dto } from '../../lib/dto.js';
 import { httpError } from '../../lib/errors.js';
 import { newId } from '../../lib/ids.js';
-import { now } from '../../lib/time.js';
+import { dbNow } from '../../lib/time.js';
 import { ghScope } from '../../lib/scope.js';
 import { logActivity } from '../../lib/activity.js';
 
@@ -50,7 +50,7 @@ export default async function greenhouseRoutes(app) {
   });
 
   app.post('/greenhouses', { onRequest: admin, schema: { tags, security, summary: 'Buat greenhouse (admin)', body: { type: 'object', additionalProperties: false, required: ['name'], properties: greenhouseFields } } }, async (request, reply) => {
-    const t = now(); const id = newId();
+    const t = dbNow(); const id = newId();
     await db('greenhouses').insert({ id, ...request.body, created_at: t, updated_at: t });
     await logActivity(request, { action: 'greenhouse.create', entity: 'greenhouse', entity_id: id, description: `Admin membuat greenhouse ${request.body.name}`, greenhouse_id: id });
     return reply.code(201).send(dto(await db('greenhouses').where({ id }).first()));
@@ -64,7 +64,7 @@ export default async function greenhouseRoutes(app) {
     if (request.auth.role !== 'admin' && !(await assignedTo(request.auth, id))) throw httpError(404, 'Greenhouse tidak ditemukan', 'GREENHOUSE_NOT_FOUND');
     const greenhouse = await db('greenhouses').where({ id }).first();
     if (!greenhouse) throw httpError(404, 'Greenhouse tidak ditemukan', 'GREENHOUSE_NOT_FOUND');
-    await db('greenhouses').where({ id }).update({ ...request.body, updated_at: now() });
+    await db('greenhouses').where({ id }).update({ ...request.body, updated_at: dbNow() });
     await logActivity(request, { action: 'greenhouse.update', entity: 'greenhouse', entity_id: id, description: `Memperbarui greenhouse ${greenhouse.name}`, greenhouse_id: id, meta: { fields: Object.keys(request.body) } });
     return dto(await db('greenhouses').where({ id }).first());
   });

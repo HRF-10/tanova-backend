@@ -4,7 +4,7 @@ import { dto } from '../../lib/dto.js';
 import { httpError } from '../../lib/errors.js';
 import { newId } from '../../lib/ids.js';
 import { pageMeta, pageParams } from '../../lib/pagination.js';
-import { now } from '../../lib/time.js';
+import { dbNow } from '../../lib/time.js';
 import { findDevice } from '../../lib/devices.js';
 import { ghRequired, ghScope } from '../../lib/scope.js';
 import { logActivity } from '../../lib/activity.js';
@@ -65,7 +65,7 @@ export default async function alertRoutes(app) {
     const greenhouse_id = ghRequired(request);
     const { greenhouse_id: _g, device_id = null, ...rest } = request.body;
     if (device_id) await findDevice(device_id, greenhouse_id);
-    const t = now();
+    const t = dbNow();
     const row = {
       id: newId(),
       greenhouse_id,
@@ -89,7 +89,7 @@ export default async function alertRoutes(app) {
     const rule = await loadRule(request.params.id, ghScope(request));
     const patch = { ...request.body };
     if (patch.device_id) await findDevice(patch.device_id, rule.greenhouse_id);
-    await db('alert_rules').where({ id: rule.id }).update({ ...patch, updated_at: now() });
+    await db('alert_rules').where({ id: rule.id }).update({ ...patch, updated_at: dbNow() });
     await logActivity(request, { action: 'alert.update', entity: 'alert_rule', entity_id: rule.id, description: `Mengubah peringatan "${rule.name}"`, greenhouse_id: rule.greenhouse_id });
     return ruleDto(await db('alert_rules').where({ id: rule.id }).first());
   });
@@ -137,7 +137,7 @@ export default async function alertRoutes(app) {
     const scope = ghScope(request);
     const q = db('alert_events').whereNull('read_at');
     if (scope) q.where({ greenhouse_id: scope });
-    return { updated: await q.update({ read_at: now() }) };
+    return { updated: await q.update({ read_at: dbNow() }) };
   });
 
   app.patch('/alerts/notifications/:id/read', { onRequest: ro, schema: { tags, security, summary: 'Tandai notifikasi sudah dibaca', params: idParam } }, async (request) => {
@@ -146,7 +146,7 @@ export default async function alertRoutes(app) {
     if (scope) q.andWhere({ greenhouse_id: scope });
     const ev = await q.first();
     if (!ev) throw httpError(404, 'Notifikasi tidak ditemukan', 'NOTIFICATION_NOT_FOUND');
-    if (!ev.read_at) await db('alert_events').where({ id: ev.id }).update({ read_at: now() });
+    if (!ev.read_at) await db('alert_events').where({ id: ev.id }).update({ read_at: dbNow() });
     return dto(await db('alert_events').where({ id: ev.id }).first());
   });
 

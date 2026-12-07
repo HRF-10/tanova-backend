@@ -1,7 +1,7 @@
 import { db } from '../../db/knex.js';
 import { dto } from '../../lib/dto.js';
 import { httpError } from '../../lib/errors.js';
-import { now } from '../../lib/time.js';
+import { dbNow } from '../../lib/time.js';
 import { ghScope } from '../../lib/scope.js';
 import { logActivity } from '../../lib/activity.js';
 import { env } from '../../config/env.js';
@@ -70,8 +70,7 @@ export default async function actuatorRoutes(app) {
     const device = await db('devices').where({ id: row.device_id }).first();
     const rpc = await sendCommand(device, RPC.setActuator, params);
 
-    const t = now();
-    await db('actuators').where({ id: row.id }).update({ state: request.body.state, last_command_at: t, last_command_by: request.auth.id });
+    await db('actuators').where({ id: row.id }).update({ state: request.body.state, last_command_at: dbNow(), last_command_by: request.auth.id });
     await logActivity(request, {
       action: 'actuator.control',
       entity: 'actuator',

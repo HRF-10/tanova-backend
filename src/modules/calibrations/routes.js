@@ -3,7 +3,7 @@ import { dto } from '../../lib/dto.js';
 import { httpError } from '../../lib/errors.js';
 import { newId } from '../../lib/ids.js';
 import { toJson } from '../../lib/json.js';
-import { now, toMs } from '../../lib/time.js';
+import { dbNow, now, toDate, toMs } from '../../lib/time.js';
 import { ghScope } from '../../lib/scope.js';
 import { logActivity } from '../../lib/activity.js';
 import { calibrationOverview, defaultDueAt } from '../../services/calibration.js';
@@ -81,11 +81,11 @@ export default async function calibrationRoutes(app) {
     const row = {
       id: newId(),
       sensor_id: sensor.id,
-      calibrated_at: calibratedAt,
-      due_at: toMs(next_due_at, defaultDueAt(sensor.type, calibratedAt)),
+      calibrated_at: toDate(calibratedAt),
+      due_at: toDate(next_due_at, new Date(defaultDueAt(sensor.type, calibratedAt))),
       reference_values: toJson(reference_values),
       performed_by: request.auth.id,
-      created_at: now(),
+      created_at: dbNow(),
       ...rest,
     };
     await db('sensor_calibrations').insert(row);

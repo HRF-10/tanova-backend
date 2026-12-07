@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { db } from '../../db/knex.js';
 import { httpError } from '../../lib/errors.js';
-import { now } from '../../lib/time.js';
+import { dbNow, now } from '../../lib/time.js';
 import { logActivity } from '../../lib/activity.js';
 import { newId } from '../../lib/ids.js';
 import { sendEmail } from '../../services/email.js';
@@ -71,7 +71,8 @@ export default async function authRoutes(app) {
 
     if (user) {
       const otp = String(randomInt(100000, 1000000));
-      const t = now();
+      const ms = now();
+      const t = new Date(ms);
 
       await db.transaction(async (trx) => {
         // Hanya satu OTP reset aktif per akun.
@@ -84,7 +85,7 @@ export default async function authRoutes(app) {
           id: newId(),
           user_id: user.id,
           token_hash: otpHash(user.id, otp),
-          expires_at: t + 10 * 60 * 1000,
+          expires_at: new Date(ms + 10 * 60 * 1000),
           attempts: 0,
           created_at: t,
         });
@@ -134,7 +135,8 @@ export default async function authRoutes(app) {
   }, async (request) => {
     const email = request.body.email.trim().toLowerCase();
     const otp = request.body.otp.trim();
-    const t = now();
+    const ms = now();
+    const t = new Date(ms);
 
     const result = await db.transaction(async (trx) => {
       const user = await trx('users')
@@ -152,7 +154,7 @@ export default async function authRoutes(app) {
         .forUpdate()
         .first();
 
-      if (!token || Number(token.expires_at) <= t) {
+      if (!token || Number(token.expires_at) <= ms) {
         return null;
       }
 
@@ -251,7 +253,7 @@ export default async function authRoutes(app) {
       );
     }
 
-    const t = now();
+    const t = dbNow();
     let apiKey;
 
     if (user.api_key_enc) {
@@ -346,7 +348,8 @@ export default async function authRoutes(app) {
       .update(request.body.refresh_token)
       .digest('hex');
 
-    const t = now();
+    const ms = now();
+    const t = new Date(ms);
 
     const result = await db.transaction(async (trx) => {
       const session = await trx('user_sessions')
@@ -360,7 +363,7 @@ export default async function authRoutes(app) {
       if (
         !session
         || session.revoked_at
-        || Number(session.expires_at) <= t
+        || Number(session.expires_at) <= ms
         || session.refresh_token_hash !== tokenHash
       ) {
         // Token lama yang dipakai ulang menandakan kemungkinan replay;
@@ -397,9 +400,9 @@ export default async function authRoutes(app) {
             .update(next.refresh_token)
             .digest('hex'),
 
-          expires_at: Number(
+          expires_at: new Date(Number(
             app.jwt.refresh.decode(next.refresh_token)?.exp || 0,
-          ) * 1000,
+          ) * 1000),
 
           last_used_at: t,
         });
@@ -438,7 +441,7 @@ export default async function authRoutes(app) {
       })
       .whereNull('revoked_at')
       .update({
-        revoked_at: now(),
+        revoked_at: dbNow(),
       });
 
     await logActivity(request, {
@@ -462,7 +465,7 @@ export default async function authRoutes(app) {
       security: [{ bearerAuth: [] }],
     },
   }, async (request) => {
-    const t = now();
+    const t = dbNow();
 
     await db.transaction(async (trx) => {
       await trx('user_sessions')
@@ -522,7 +525,7 @@ export default async function authRoutes(app) {
       );
     }
 
-    const t = now();
+    const t = dbNow();
 
     await db.transaction(async (trx) => {
       await trx('users')

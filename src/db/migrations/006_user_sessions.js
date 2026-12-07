@@ -2,13 +2,13 @@
 export async function up(knex) {
   if (!(await knex.schema.hasTable('user_sessions'))) {
     await knex.schema.createTable('user_sessions', (t) => {
-      t.string('id', 36).primary();
-      t.string('user_id', 36).notNullable().references('id').inTable('users').onDelete('CASCADE');
-      t.string('refresh_token_hash', 64).notNullable().unique();
-      t.bigInteger('expires_at').notNullable();
-      t.bigInteger('created_at').notNullable();
-      t.bigInteger('last_used_at').notNullable();
-      t.bigInteger('revoked_at').nullable();
+      t.uuid('id').primary();
+      t.uuid('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
+      t.specificType('refresh_token_hash', 'char(64)').notNullable().unique();
+      t.timestamp('expires_at', { useTz: true }).notNullable();
+      t.timestamp('created_at', { useTz: true }).notNullable();
+      t.timestamp('last_used_at', { useTz: true }).notNullable();
+      t.timestamp('revoked_at', { useTz: true }).nullable();
       t.index(['user_id', 'revoked_at']);
       t.index(['expires_at']);
     });

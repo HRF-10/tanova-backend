@@ -3,7 +3,7 @@ import { dto } from '../../lib/dto.js';
 import { httpError } from '../../lib/errors.js';
 import { newId } from '../../lib/ids.js';
 import { toJson } from '../../lib/json.js';
-import { now } from '../../lib/time.js';
+import { dbNow } from '../../lib/time.js';
 import { deviceDto, findDevice } from '../../lib/devices.js';
 import { encrypt } from '../../lib/crypto.js';
 import { ghRequired, ghScope } from '../../lib/scope.js';
@@ -203,7 +203,7 @@ export default async function deviceRoutes(app) {
     const keys = actuators.map((a) => a.control_key);
     if (new Set(keys).size !== keys.length) throw httpError(400, 'control_key aktuator harus unik', 'DUPLICATE_CONTROL_KEY');
 
-    const t = now();
+    const t = dbNow();
     const id = newId();
     await db.transaction(async (trx) => {
       if (newGreenhouse) await trx('greenhouses').insert({ id: greenhouse_id, ...newGreenhouse, created_at: t, updated_at: t });
@@ -244,7 +244,7 @@ export default async function deviceRoutes(app) {
     const device = await findDevice(request.params.id, ghScope(request));
     const patch = applyCredentials(request.body);
     if ('config' in patch) patch.config = toJson(patch.config);
-    await db('devices').where({ id: device.id }).update({ ...patch, updated_at: now() });
+    await db('devices').where({ id: device.id }).update({ ...patch, updated_at: dbNow() });
     if ('tb_password_enc' in patch || 'tb_username' in patch || 'tb_url' in patch) forgetSessions();
     await logActivity(request, { action: 'device.update', entity: 'device', entity_id: device.id, description: `Mengubah perangkat ${device.name}`, greenhouse_id: device.greenhouse_id });
     return deviceDto(await db('devices').where({ id: device.id }).first());
@@ -270,7 +270,7 @@ export default async function deviceRoutes(app) {
     const device = await findDevice(request.params.id, ghScope(request));
     if (!device.tb_device_id) throw httpError(422, 'Perangkat belum memiliki tb_device_id (ThingsBoard)', 'NO_TB_DEVICE');
     await tbFor(device).setSharedAttributes(device.tb_device_id, { [SHARED_ATTR.mode]: request.body.mode });
-    await db('devices').where({ id: device.id }).update({ mode: request.body.mode, updated_at: now() });
+    await db('devices').where({ id: device.id }).update({ mode: request.body.mode, updated_at: dbNow() });
     await logActivity(request, { action: 'device.set_mode', entity: 'device', entity_id: device.id, description: `Mode ${device.name} diubah ke ${request.body.mode}`, meta: { mode: request.body.mode }, greenhouse_id: device.greenhouse_id });
     return { id: device.id, mode: request.body.mode };
   });
@@ -330,7 +330,7 @@ export default async function deviceRoutes(app) {
     const username = 'tb_username' in patch ? patch.tb_username : device.tb_username;
     const hasPassword = 'tb_password_enc' in patch ? Boolean(patch.tb_password_enc) : Boolean(device.tb_password_enc);
     if (username && !hasPassword) throw httpError(400, 'tb_password wajib diisi bersama tb_username', 'VALIDATION_ERROR');
-    await db('devices').where({ id: device.id }).update({ ...patch, updated_at: now() });
+    await db('devices').where({ id: device.id }).update({ ...patch, updated_at: dbNow() });
     forgetSessions();
     await logActivity(request, { action: 'device.update_connection', entity: 'device', entity_id: device.id, description: `Memperbarui koneksi ThingsBoard ${device.name}`, greenhouse_id: device.greenhouse_id });
     return deviceDto(await db('devices').where({ id: device.id }).first());
@@ -400,7 +400,7 @@ export default async function deviceRoutes(app) {
   app.post('/devices/:id/sensors', { onRequest: rw, schema: { tags, security, summary: 'Tambah sensor', params: idParam, body: sensorBody } },
     async (request, reply) => {
       const device = await findDevice(request.params.id, ghScope(request));
-      const row = sensorRow(device.id, request.body, now());
+      const row = sensorRow(device.id, request.body, dbNow());
       await db('sensors').insert(row);
       await logActivity(request, { action: 'sensor.create', entity: 'sensor', entity_id: row.id, description: `Menambah sensor ${row.name} pada ${device.name}`, greenhouse_id: device.greenhouse_id });
       return reply.code(201).send(sensorDto(row));
@@ -441,7 +441,7 @@ export default async function deviceRoutes(app) {
       if (await db('actuators').where({ device_id: device.id, control_key: request.body.control_key }).first()) {
         throw httpError(409, 'control_key sudah dipakai pada perangkat ini', 'DUPLICATE_CONTROL_KEY');
       }
-      const row = actuatorRow(device.id, request.body, now());
+      const row = actuatorRow(device.id, request.body, dbNow());
       await db('actuators').insert(row);
       await logActivity(request, { action: 'actuator.create', entity: 'actuator', entity_id: row.id, description: `Menambah aktuator ${row.name} pada ${device.name}`, greenhouse_id: device.greenhouse_id });
       return reply.code(201).send(actuatorDto(row));

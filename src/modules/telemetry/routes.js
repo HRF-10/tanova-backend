@@ -7,7 +7,7 @@ import { findDevice } from '../../lib/devices.js';
 import { httpError } from '../../lib/errors.js';
 import { pageMeta, pageParams } from '../../lib/pagination.js';
 import { ghScope } from '../../lib/scope.js';
-import { now, parseInterval, toMs, toWib } from '../../lib/time.js';
+import { dbNow, parseInterval, toDate, toMs, toWib } from '../../lib/time.js';
 import { parseJson } from '../../lib/json.js';
 import { getHistory } from '../../services/telemetry.js';
 
@@ -93,8 +93,8 @@ export default async function telemetryRoutes(app) {
     const { action, user_id, from, to } = request.query;
     if (action) q.where('activity_logs.action', 'ilike', startsWith(action));
     if (user_id) q.where('activity_logs.user_id', user_id);
-    if (from) q.where('activity_logs.created_at', '>=', toMs(from, 0));
-    if (to) q.where('activity_logs.created_at', '<=', toMs(to, now()));
+    if (from) q.where('activity_logs.created_at', '>=', toDate(from, new Date(0)));
+    if (to) q.where('activity_logs.created_at', '<=', toDate(to, dbNow()));
     return q.orderBy('activity_logs.created_at', 'desc');
   }
 

@@ -2,12 +2,12 @@
 export async function up(knex) {
   if (!(await knex.schema.hasTable('password_reset_tokens'))) {
     await knex.schema.createTable('password_reset_tokens', (t) => {
-      t.string('id', 36).primary();
-      t.string('user_id', 36).notNullable().references('id').inTable('users').onDelete('CASCADE');
-      t.string('token_hash', 64).notNullable().unique();
-      t.bigInteger('expires_at').notNullable();
-      t.bigInteger('used_at');
-      t.bigInteger('created_at').notNullable();
+      t.uuid('id').primary();
+      t.uuid('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
+      t.specificType('token_hash', 'char(64)').notNullable().unique();
+      t.timestamp('expires_at', { useTz: true }).notNullable();
+      t.timestamp('used_at', { useTz: true });
+      t.timestamp('created_at', { useTz: true }).notNullable();
       t.index(['user_id']);
       t.index(['expires_at']);
     });

@@ -134,14 +134,15 @@ export default fp(async (app) => {
 
     const accessToken = app.jwt.sign(payload);
     const refreshToken = app.jwt.refresh.sign(payload);
-    const t = now();
+    const t = new Date();
 
     await db('user_sessions').insert({
       id: sessionId,
       user_id: user.id,
       refresh_token_hash: hashKey(refreshToken),
-      expires_at:
-        Number(app.jwt.refresh.decode(refreshToken)?.exp || 0) * 1000,
+      expires_at: new Date(
+        Number(app.jwt.refresh.decode(refreshToken)?.exp || 0) * 1000
+      ),
       created_at: t,
       last_used_at: t,
       revoked_at: null,

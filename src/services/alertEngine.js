@@ -59,6 +59,7 @@ export async function evaluateRulesOnce(log = console) {
         if (!OPS[rule.operator](value, rule.threshold)) continue;
 
         const t = now();
+        const ts = new Date(t);
         const fresh = await db('alert_rules').where({ id: rule.id }).first();
         if (fresh.last_triggered_at && t - Number(fresh.last_triggered_at) < rule.cooldown_minutes * 60_000) continue;
 
@@ -75,9 +76,9 @@ export async function evaluateRulesOnce(log = console) {
           severity: rule.severity,
           title,
           message,
-          created_at: t,
+          created_at: ts,
         });
-        await db('alert_rules').where({ id: rule.id }).update({ last_triggered_at: t });
+        await db('alert_rules').where({ id: rule.id }).update({ last_triggered_at: ts });
         triggered += 1;
       }
     }

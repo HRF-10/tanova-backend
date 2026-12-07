@@ -21,9 +21,9 @@ export async function up(knex) {
   const hasPivot = await knex.schema.hasTable('user_greenhouses');
   if (!hasPivot) {
     await knex.schema.createTable('user_greenhouses', (t) => {
-      t.string('user_id', 36).notNullable().references('id').inTable('users').onDelete('CASCADE');
-      t.string('greenhouse_id', 36).notNullable().unique().references('id').inTable('greenhouses').onDelete('CASCADE');
-      t.bigInteger('created_at').notNullable();
+      t.uuid('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
+      t.uuid('greenhouse_id').notNullable().unique().references('id').inTable('greenhouses').onDelete('CASCADE');
+      t.timestamp('created_at', { useTz: true }).notNullable();
       t.primary(['user_id', 'greenhouse_id']);
       t.index(['user_id']);
     });
@@ -41,7 +41,7 @@ export async function up(knex) {
   const legacy = await knex('users').whereNotNull('greenhouse_id').whereNot({ role: 'admin' }).select('id', 'greenhouse_id');
   for (const row of legacy) {
     const exists = await knex('user_greenhouses').where({ greenhouse_id: row.greenhouse_id }).first();
-    if (!exists) await knex('user_greenhouses').insert({ user_id: row.id, greenhouse_id: row.greenhouse_id, created_at: Date.now() });
+    if (!exists) await knex('user_greenhouses').insert({ user_id: row.id, greenhouse_id: row.greenhouse_id, created_at: new Date() });
   }
 
   await knex.schema.alterTable('users', (t) => t.string('username', 80).notNullable().alter());

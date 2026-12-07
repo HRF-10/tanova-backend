@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 // Isi status kalibrasi awal untuk sensor yang sudah ada agar demo TANOVA Grove 1
 // tampil siap pakai. Catatan ini bersifat demo, bukan sertifikasi kalibrasi hardware.
 const DAY = 86_400_000;
@@ -10,15 +12,15 @@ export async function up(knex) {
     if (existing) continue;
     const intervalDays = ['ph', 'ec'].includes(sensor.type) ? 30 : 180;
     await knex('sensor_calibrations').insert({
-      id: `demo-cal-${sensor.id}`.slice(0, 36),
+      id: randomUUID(),
       sensor_id: sensor.id,
-      calibrated_at: now,
-      due_at: now + intervalDays * DAY,
+      calibrated_at: new Date(now),
+      due_at: new Date(now + intervalDays * DAY),
       method: 'demo-default',
       reference_values: JSON.stringify({ profile: 'Tanova Grove 1 demo' }),
       notes: 'Status awal demo; bukan hasil kalibrasi fisik perangkat.',
       performed_by: null,
-      created_at: now,
+      created_at: new Date(now),
     });
   }
 }

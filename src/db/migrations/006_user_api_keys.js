@@ -2,7 +2,7 @@
 export async function up(knex) {
   if (!(await knex.schema.hasColumn('users', 'api_key_hash'))) {
     await knex.schema.alterTable('users', (t) => {
-      t.string('api_key_hash', 64).unique();
+      t.specificType('api_key_hash', 'char(64)').unique();
       t.text('api_key_enc');
     });
   }

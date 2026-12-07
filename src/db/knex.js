@@ -11,9 +11,9 @@ if (!env.db.url) {
   throw new Error('DATABASE_URL belum diisi. Salin connection string dari Supabase (Project Settings > Database) ke file .env');
 }
 
-// PostgreSQL mengembalikan bigint (int8) sebagai teks. Waktu disimpan sebagai epoch milidetik dan jumlah (count)
-// bertipe bigint, keduanya aman dibaca sebagai angka biasa.
+// PostgreSQL mengembalikan bigint (int8) dan timestamptz sebagai teks; ubah keduanya ke epoch/angka JS.
 pg.types.setTypeParser(20, (value) => Number(value));
+pg.types.setTypeParser(1184, (value) => (value === null ? null : Date.parse(value)));
 
 export const db = knex({
   client: 'pg',

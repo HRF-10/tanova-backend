@@ -6,7 +6,7 @@ import { httpError } from '../../lib/errors.js';
 import { newId } from '../../lib/ids.js';
 import { parseJson, toJson } from '../../lib/json.js';
 import { pageMeta, pageParams } from '../../lib/pagination.js';
-import { now, toMs } from '../../lib/time.js';
+import { dbNow, now, toDate } from '../../lib/time.js';
 import { findDevice } from '../../lib/devices.js';
 import { ghScope } from '../../lib/scope.js';
 import { logActivity } from '../../lib/activity.js';
@@ -78,12 +78,12 @@ export default async function aiRoutes(app) {
 
   async function createDiagnosis(request, { greenhouse_id, device, category, label, confidence, severity, details, recommendation, recommended_actions, image_url, captured_at }) {
     const auto = recommend(label);
-    const t = now();
+    const t = dbNow();
     const row = {
       id: newId(),
       greenhouse_id,
       device_id: device?.id ?? null,
-      captured_at: toMs(captured_at, t),
+      captured_at: toDate(captured_at, t),
       image_url: image_url ?? null,
       category,
       label: label.trim(),
@@ -300,8 +300,8 @@ export default async function aiRoutes(app) {
     const q = db('ai_diagnoses');
     if (scope) q.where({ greenhouse_id: scope });
     for (const k of ['device_id', 'category', 'severity', 'action_status']) if (f[k]) q.where({ [k]: f[k] });
-    if (f.from) q.where('captured_at', '>=', toMs(f.from, 0));
-    if (f.to) q.where('captured_at', '<=', toMs(f.to, now()));
+    if (f.from) q.where('captured_at', '>=', toDate(f.from, new Date(0)));
+    if (f.to) q.where('captured_at', '<=', toDate(f.to, dbNow()));
     const [{ total }] = await q.clone().count({ total: '*' });
     const rows = await q.orderBy('captured_at', 'desc').limit(limit).offset(offset);
     return { data: rows.map(diagnosisDto), meta: pageMeta(page, limit, Number(total)) };
@@ -379,12 +379,12 @@ export default async function aiRoutes(app) {
       throw httpError(400, 'Isi minimal salah satu: height_cm, leaf_count, health_score', 'VALIDATION_ERROR');
     }
     const { greenhouse_id, device } = await resolveTarget(request, b.device_id);
-    const t = now();
+    const t = dbNow();
     const row = {
       id: newId(),
       greenhouse_id,
       device_id: device?.id ?? null,
-      recorded_at: toMs(b.recorded_at, t),
+      recorded_at: toDate(b.recorded_at, t),
       height_cm: b.height_cm ?? null,
       leaf_count: b.leaf_count ?? null,
       health_score: b.health_score ?? null,
@@ -407,7 +407,7 @@ export default async function aiRoutes(app) {
     const q = db('growth_records');
     if (scope) q.where({ greenhouse_id: scope });
     if (f.device_id) q.where({ device_id: f.device_id });
-    q.where('recorded_at', '>=', toMs(f.from, now() - 30 * 86_400_000)).where('recorded_at', '<=', toMs(f.to, now()));
+    q.where('recorded_at', '>=', toDate(f.from, new Date(now() - 30 * 86_400_000))).where('recorded_at', '<=', toDate(f.to, dbNow()));
     const rows = (await q.orderBy('recorded_at', 'desc').limit(f.limit || 365)).reverse();
     const withHeight = rows.filter((r) => r.height_cm !== null);
     return {
@@ -431,7 +431,7 @@ export default async function aiRoutes(app) {
   }, async (request) => {
     const scope = ghScope(request);
     const { history_days = 30, days = 7, device_id } = request.query;
-    const q = db('growth_records').whereNotNull('health_score').where('recorded_at', '>=', now() - history_days * 86_400_000);
+    const q = db('growth_records').whereNotNull('health_score').where('recorded_at', '>=', new Date(now() - history_days * 86_400_000));
     if (scope) q.where({ greenhouse_id: scope });
     if (device_id) q.where({ device_id });
     const rows = await q.orderBy('recorded_at', 'asc');

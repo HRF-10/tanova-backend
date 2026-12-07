@@ -1,7 +1,7 @@
 import { db } from '../db/knex.js';
 import { newId } from './ids.js';
 import { toJson } from './json.js';
-import { now } from './time.js';
+import { dbNow } from './time.js';
 
 export async function logActivity(request, { action, entity, entity_id, description, meta, greenhouse_id }) {
   try {
@@ -15,7 +15,7 @@ export async function logActivity(request, { action, entity, entity_id, descript
       description: description ?? null,
       meta: toJson(meta),
       ip: request.ip,
-      created_at: now(),
+      created_at: dbNow(),
     });
   } catch (err) {
     request.log.warn({ err }, 'gagal mencatat log aktivitas');

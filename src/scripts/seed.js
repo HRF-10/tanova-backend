@@ -13,7 +13,8 @@ try {
   if (await db('users').where({ email }).first()) {
     console.log(`Admin ${email} sudah ada, seed dilewati.`);
   } else {
-    const t = Date.now();
+    const ms = Date.now();
+    const t = new Date(ms);
     const ghId = newId();
     await db('greenhouses').insert({
       id: ghId, name: 'Tanova Grove Demo', location: 'Surakarta, Jawa Tengah', plant_type: 'Selada hidroponik', area_m2: 24,
@@ -45,7 +46,7 @@ try {
       const intervalDays = ['ph', 'ec'].includes(sensor.type) ? 30 : 180;
       return {
         id: newId(), sensor_id: sensor.id, calibrated_at: t,
-        due_at: t + intervalDays * DAY, method: 'demo-default',
+        due_at: new Date(ms + intervalDays * DAY), method: 'demo-default',
         reference_values: toJson({ profile: 'Tanova Grove 1 demo' }),
         notes: 'Status awal demo; bukan hasil kalibrasi fisik perangkat.',
         performed_by: adminId, created_at: t,
@@ -64,7 +65,7 @@ try {
 
     // Data contoh Tanova AI: 14 hari skor kesehatan + 2 diagnosis
     await db('growth_records').insert(Array.from({ length: 14 }, (_, i) => ({
-      id: newId(), greenhouse_id: ghId, device_id: deviceId, recorded_at: t - (13 - i) * DAY,
+      id: newId(), greenhouse_id: ghId, device_id: deviceId, recorded_at: new Date(ms - (13 - i) * DAY),
       height_cm: Math.round((4 + i * 1.1) * 10) / 10, leaf_count: 4 + Math.floor(i * 0.9),
       health_score: Math.min(98, 80 + i * 1.2 + (i % 3)), created_at: t,
     })));
@@ -75,7 +76,7 @@ try {
     await db('ai_diagnoses').insert(demo.map((d) => {
       const r = recommend(d.label);
       return {
-        id: newId(), greenhouse_id: ghId, device_id: deviceId, captured_at: t - d.days * DAY, category: d.category, label: d.label,
+        id: newId(), greenhouse_id: ghId, device_id: deviceId, captured_at: new Date(ms - d.days * DAY), category: d.category, label: d.label,
         confidence: d.confidence, severity: d.severity, recommendation: r.recommendation, recommended_actions: toJson(r.actions),
         action_status: 'pending', created_at: t,
       };

@@ -3,7 +3,7 @@ import { db } from '../../db/knex.js';
 import { dto } from '../../lib/dto.js';
 import { httpError } from '../../lib/errors.js';
 import { newId } from '../../lib/ids.js';
-import { now } from '../../lib/time.js';
+import { dbNow } from '../../lib/time.js';
 import { pageMeta, pageParams } from '../../lib/pagination.js';
 import { contains } from '../../lib/like.js';
 import { logActivity } from '../../lib/activity.js';
@@ -40,7 +40,7 @@ export default async function userRoutes(app) {
       throw httpError(400, 'Password saat ini salah', 'WRONG_PASSWORD');
     }
 
-    const patch = { updated_at: now() };
+    const patch = { updated_at: dbNow() };
     if (input.name !== undefined) patch.name = input.name.trim();
     if (input.phone !== undefined) patch.phone = input.phone?.trim() || null;
     if (input.username !== undefined) {
@@ -98,7 +98,7 @@ export default async function userRoutes(app) {
     if (await db('users').whereRaw('LOWER(username) = ?', [username]).first()) throw httpError(409, 'Username sudah digunakan', 'USERNAME_TAKEN');
     if (await db('users').where({ email }).first()) throw httpError(409, 'Email sudah digunakan', 'EMAIL_TAKEN');
     const ids = b.greenhouse_ids || [];
-    const t = now(); const id = newId();
+    const t = dbNow(); const id = newId();
     await db.transaction(async (trx) => {
       if (ids.length) {
         const found = await trx('greenhouses').whereIn('id', ids).select('id');
@@ -121,7 +121,7 @@ export default async function userRoutes(app) {
   }, async (request) => {
     const target = await db('users').where({ id: request.params.id }).first();
     if (!target) throw httpError(404, 'Pengguna tidak ditemukan', 'USER_NOT_FOUND');
-    const patch = { ...request.body, updated_at: now() };
+    const patch = { ...request.body, updated_at: dbNow() };
     if (target.id === request.auth.id && (patch.role && patch.role !== 'admin' || patch.is_active === false)) throw httpError(400, 'Admin tidak dapat menurunkan role atau menonaktifkan akunnya sendiri', 'SELF_MODIFY');
     if (patch.username) {
       patch.username = patch.username.trim().toLowerCase();
@@ -143,7 +143,7 @@ export default async function userRoutes(app) {
   }, async (request) => {
     const target = await db('users').where({ id: request.params.id }).first();
     if (!target) throw httpError(404, 'Pengguna tidak ditemukan', 'USER_NOT_FOUND');
-    await db('users').where({ id: target.id }).update({ password_hash: await bcrypt.hash(request.body.password, 12), token_version: Number(target.token_version || 0) + 1, updated_at: now() });
+    await db('users').where({ id: target.id }).update({ password_hash: await bcrypt.hash(request.body.password, 12), token_version: Number(target.token_version || 0) + 1, updated_at: dbNow() });
     await logActivity(request, { action: 'user.reset_password', entity: 'user', entity_id: target.id, description: `Admin mereset password akun ${target.username}` });
     return { message: 'Password berhasil direset. Sampaikan password awal melalui kanal yang aman.' };
   });
@@ -152,7 +152,7 @@ export default async function userRoutes(app) {
     onRequest: admin,
     schema: { tags, security, summary: 'Atur greenhouse yang dimiliki user (admin)', params: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } }, body: { type: 'object', additionalProperties: false, required: ['greenhouse_ids'], properties: { greenhouse_ids: { type: 'array', uniqueItems: true, items: { type: 'string' } } } } },
   }, async (request) => {
-    const userId = request.params.id; const ids = request.body.greenhouse_ids; const t = now();
+    const userId = request.params.id; const ids = request.body.greenhouse_ids; const t = dbNow();
     await db.transaction(async (trx) => {
       const user = await trx('users').where({ id: userId }).first();
       if (!user) throw httpError(404, 'Pengguna tidak ditemukan', 'USER_NOT_FOUND');
