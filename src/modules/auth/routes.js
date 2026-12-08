@@ -24,10 +24,6 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
 })[char]);
 
 export default async function authRoutes(app) {
-  // Registrasi mandiri sengaja tidak disediakan. Akun hanya dibuat oleh admin.
-
-  // Endpoint pengelolaan sesi hanya boleh menggunakan JWT Bearer,
-  // bukan API Key.
   const authenticateSession = async (request, reply) => {
     const authorization = request.headers.authorization;
 
@@ -74,7 +70,6 @@ export default async function authRoutes(app) {
       const t = now();
 
       await db.transaction(async (trx) => {
-        // Hanya satu OTP reset aktif per akun.
         await trx('password_reset_tokens')
           .where({ user_id: user.id })
           .whereNull('used_at')

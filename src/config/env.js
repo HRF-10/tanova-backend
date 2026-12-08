@@ -16,35 +16,31 @@ export const env = {
   corsOrigins: list(process.env.CORS_ORIGIN, ['*']),
 
   jwt: {
-    accessSecret: process.env.JWT_SECRET || 'dev-access-secret-ganti-di-produksi',
-    refreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret-ganti-di-produksi',
+    accessSecret: process.env.JWT_SECRET || 'dev-access-secret',
+    refreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret',
     accessExpires: process.env.JWT_ACCESS_EXPIRES || '15m',
     refreshExpires: process.env.JWT_REFRESH_EXPIRES || '7d',
   },
 
   db: {
-    // Connection string PostgreSQL dari Supabase (Project Settings > Database > Connection string)
     url: process.env.DATABASE_URL || '',
     schema: process.env.DB_SCHEMA || 'public',
-    // Supabase mewajibkan SSL. Ubah ke false hanya untuk PostgreSQL lokal tanpa SSL.
     ssl: bool(process.env.DB_SSL, true),
     poolMax: int(process.env.DB_POOL_MAX, 5),
     autoMigrate: bool(process.env.AUTO_MIGRATE, true),
   },
 
   // Kunci enkripsi untuk kredensial ThingsBoard yang disimpan di database (WAJIB diganti di produksi)
-  credentialKey: process.env.CREDENTIAL_ENCRYPTION_KEY || 'dev-credential-key-ganti-di-produksi',
+  credentialKey: process.env.CREDENTIAL_ENCRYPTION_KEY || 'dev-credential-key',
 
   tb: {
     mock: bool(process.env.THINGSBOARD_MOCK, true),
-    // Bawaan untuk perangkat yang tidak mengisi URL/akun sendiri dari GUI
     url: process.env.TB_URL || 'https://thingsboard.cloud',
     username: process.env.TB_USERNAME || '',
     password: process.env.TB_PASSWORD || '',
     rpcMode: process.env.TB_RPC_MODE === 'oneway' ? 'oneway' : 'twoway',
     timeoutMs: int(process.env.TB_TIMEOUT_MS, 8000),
-    manualMaxDuration: int(process.env.MANUAL_MAX_DURATION, 300), // samakan dengan MANUAL_MAX_DURATION di Raspberry Pi
-    // Nama key telemetri di ThingsBoard. Bawaan mengikuti raspi/service_1.py
+    manualMaxDuration: int(process.env.MANUAL_MAX_DURATION, 300),
     keys: {
       ph: process.env.TB_KEY_PH || 'ph',
       ec: process.env.TB_KEY_EC || 'ec',
