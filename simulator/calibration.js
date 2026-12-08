@@ -1,5 +1,3 @@
-// Kalibrasi affine untuk simulator Grove 1.
-// measured adalah bacaan yang sedang terlihat; reference adalah nilai standar.
 export const CALIBRATION_KEYS = ['ph', 'ec', 'water_temp', 'air_temp', 'humidity', 'waterflow'];
 
 export function normalizeCalibrationSensor(value) {
