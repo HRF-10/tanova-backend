@@ -29,6 +29,7 @@ export function buildImageName(account, ext, uploadDir = env.uploadDir) {
 }
 
 // Tentukan tipe gambar dari isi file, bukan dari header (ESP32 sering salah mengirim Content-Type).
+// validasi filetype berbasis magicbytes, membaca signature di awal file
 export function sniffMime(buf) {
   if (!buf || buf.length < 12) return null;
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';

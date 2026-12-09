@@ -43,9 +43,12 @@ export async function buildApp({ logger = true, startJobs = true } = {}) {
     allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key'],
     exposedHeaders: ['Content-Disposition'],
   });
+  // Rate limit 300 request per menit
   await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
+  // Mulitpart limit 1 file dengan 20 fields
   await app.register(multipart, { limits: { fileSize: env.maxUploadMb * 1024 * 1024, files: 1, fields: 20 } });
 
+  // save ke lokal
   const uploadRoot = path.resolve(env.uploadDir);
   fs.mkdirSync(uploadRoot, { recursive: true });
   await app.register(fastifyStatic, { root: uploadRoot, prefix: '/uploads/' });

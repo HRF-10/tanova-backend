@@ -299,6 +299,37 @@ export default async function authRoutes(app) {
     };
   });
 
+  // LOG LOKASI LOGIN (disimpan ke activity_logs tanpa ditampilkan di UI aplikasi)
+  app.post('/auth/location', {
+    preHandler: [app.authenticate],
+    schema: {
+      tags,
+      summary: 'Simpan log lokasi login ke activity_logs',
+      body: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['status'],
+        properties: {
+          status: { type: 'string', maxLength: 40 },
+          latitude: { type: 'number' },
+          longitude: { type: 'number' },
+          accuracy: { type: 'number' },
+          captured_at: { type: 'string', maxLength: 60 },
+          error: { type: 'string', maxLength: 300 },
+        },
+      },
+    },
+  }, async (request) => {
+    await logActivity(request, {
+      action: 'auth.location',
+      entity: 'user',
+      entity_id: request.auth.id,
+      description: `Lokasi login (${request.body.status})`,
+      meta: { location: request.body },
+    });
+    return { saved: true };
+  });
+
   // REFRESH TOKEN
   app.post('/auth/refresh', {
     config: strictLimit,

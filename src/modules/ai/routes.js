@@ -130,9 +130,11 @@ export default async function aiRoutes(app) {
     for await (const part of request.parts()) {
       if (part.type === 'file') {
         const buffer = await part.toBuffer();
+        // Pengecekan ukuran buffer
         if (part.file.truncated || buffer.length > env.maxUploadMb * 1024 * 1024) {
           throw httpError(413, `Ukuran gambar maksimal ${env.maxUploadMb} MB`, 'IMAGE_TOO_LARGE');
         }
+        // Pemanggilan magicbytes saat upload
         const mime = sniffMime(buffer);
         if (!mime) throw httpError(415, 'Format gambar harus JPEG, PNG, atau WebP', 'UNSUPPORTED_IMAGE');
         image_url = await saveImage(buffer, mime, account);
@@ -185,6 +187,7 @@ export default async function aiRoutes(app) {
   });
 
   // Foto dari kamera atau aplikasi -> disimpan -> dianalisis langsung oleh Gemini -> disimpan sebagai diagnosis.
+  // Validasi siapa yang upload (kamera atau user)
   app.post('/ai/analyze', {
     onRequest: cameraOrUser,
     config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
@@ -207,6 +210,7 @@ export default async function aiRoutes(app) {
     let buffer;
     let deviceId = request.query?.device_id;
 
+    // Multipart buffer untuk request file esp32
     if (request.isMultipart()) {
       for await (const part of request.parts()) {
         if (part.type === 'file') buffer = await part.toBuffer();
